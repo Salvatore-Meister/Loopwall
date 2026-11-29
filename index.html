@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOOPWALL – TikTok Hall of Fame</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#090d16',
+            panel: '#101726',
+            card: '#151e32',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtiles Raster im Hintergrund */
+    .bg-grid-pattern {
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(6, 182, 212, 0.14), transparent 35%),
+        radial-gradient(circle at 82% 18%, rgba(139, 92, 246, 0.16), transparent 38%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* Trending Glow Animation */
+    @keyframes trendingPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 1px rgba(251, 146, 60, 0.65), 0 0 22px rgba(249, 115, 22, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.9), 0 0 34px rgba(249, 115, 22, 0.6);
+      }
+    }
+    .trending-glow {
+      animation: trendingPulse 2.4s infinite ease-in-out;
+    }
+
+    /* TikTok Live Spotlight Animation */
+    @keyframes liveSpotlight {
+      0%, 100% {
+        box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.9), 0 0 36px rgba(244, 63, 94, 0.65);
+        transform: scale(1.01);
+      }
+      50% {
+        box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.95), 0 0 48px rgba(6, 182, 212, 0.75);
+        transform: scale(1.025);
+      }
+    }
+    .live-spotlight {
+      animation: liveSpotlight 1.8s infinite ease-in-out;
+      z-index: 15;
+    }
+
+    /* Versteckte Goldene Kachel – dezentes Funkeln */
+    @keyframes secretShimmer {
+      0%, 88%, 100% { opacity: 0.25; transform: scale(0.95); }
+      94% { opacity: 0.95; transform: scale(1.2); }
+    }
+    .secret-sparkle {
+      animation: secretShimmer 4.5s infinite ease-in-out;
+    }
+
+    /* Loop-Animationen für die Beispiel-GIFs */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.85; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .anim-float { animation: floatSlow 2.6s infinite ease-in-out; }
+    .anim-ring { animation: pulseRing 2s infinite ease-out; transform-origin: center; }
+    .anim-spin { animation: spinSlow 9s linear infinite; transform-origin: center; }
+    .anim-gradient {
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="bg-grid-pattern min-h-screen text-slate-100 selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- Toast Benachrichtigung (ersetzt alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navigation & Status Bar -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-midnight/85 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-amber-400 p-[2px] shadow-lg shadow-cyan-500/20">
+          <div class="w-full h-full bg-midnight rounded-[10px] flex items-center justify-center font-black text-base tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-violet-300">
+            LW
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-white">LOOPWALL</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              TikTok Hall of Fame
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Lebendige GIF-Kacheln, echte Visionen & direkte TikTok-Verbindung</p>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <button onclick="openTreasureHintModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition flex items-center gap-1.5">
+          <span>✨</span>
+          <span class="hidden md:inline">Schatzsuche-Hinweis</span>
+          <span class="md:hidden">Schatz</span>
+        </button>
+
+        <button onclick="openAdminModal()" class="relative px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-slate-800 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+          <span>🛡️ Freigabe</span>
+          <span id="pendingBadge" class="px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-violet-500 text-white">1</span>
+        </button>
+
+        <button onclick="openLegalModal('agb')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/60 hover:bg-slate-800 text-slate-300 border border-slate-700/70 transition">
+          AGB & Rechtliches
+        </button>
+
+        <button onclick="openSubmitModal()" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-cyan-400 to-violet-500 hover:from-cyan-300 hover:to-violet-400 text-slate-950 shadow-lg shadow-cyan-500/25 transition flex items-center gap-1.5">
+          <span>+ Platz einreichen</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero & Live-Statistiken -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-7 pb-5">
+    <div class="rounded-3xl bg-panel/90 border border-slate-800/90 p-5 sm:p-7 shadow-2xl relative overflow-hidden">
+      <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-violet-600/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-semibold mb-3">
+            <span>🚀</span>
+            <span>Inspiriert vom General Magic Spirit – Gemeinsam Großes sichtbar machen</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+            Dein bewegter Platz in der <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-violet-400 to-amber-300">TikTok Hall of Fame</span>
+          </h1>
+          <p class="mt-2.5 text-sm sm:text-base text-slate-300 leading-relaxed">
+            Sichere dir eine animierte GIF-Kachel mit Direkt-Link zu deinem TikTok-Kanal, eigenem Deep-Link, Share-Card und 10-Sekunden-Video-Hook. Jede Einreichung wird vor Live-Schaltung persönlich geprüft.
+          </p>
+        </div>
+
+        <!-- Live Stats Box -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 lg:min-w-[390px]">
+          <div class="rounded-2xl bg-midnight/80 border border-slate-800 p-3.5">
+            <div class="text-xs text-slate-400 font-medium">Belegte Fläche</div>
+            <div id="statSlotsText" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">26 / 64</div>
+            <div class="w-full h-2 bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="statSlotsBar" class="h-full bg-gradient-to-r from-cyan-400 to-violet-500 rounded-full transition-all duration-500" style="width: 40.6%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-midnight/80 border border-slate-800 p-3.5">
+            <div class="text-xs text-slate-400 font-medium">Wall-Interaktionen</div>
+            <div id="statClicksText" class="text-xl sm:text-2xl font-extrabold text-cyan-300 mt-0.5">4.892</div>
+            <div class="text-[11px] text-emerald-400 mt-1.5 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>Live-Zähler aktiv</span>
+            </div>
+          </div>
+
+          <div class="col-span-2 sm:col-span-1 rounded-2xl bg-midnight/80 border border-slate-800 p-3.5 flex flex-col justify-between">
+            <div class="text-xs text-slate-400 font-medium">Einstieg ab</div>
+            <div class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-0.5">12 €</div>
+            <div class="text-[11px] text-slate-400 mt-1">30 Tage inkl. Prüfung</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paket-Übersicht Leiste -->
+      <div class="mt-6 pt-5 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <button onclick="openSubmitModal('mini')" class="text-left rounded-2xl bg-midnight/60 hover:bg-midnight border border-slate-800 hover:border-cyan-500/40 p-3 transition flex items-center justify-between gap-3">
+          <div>
+            <span class="font-bold text-white text-sm">Mini-Slot (1×1)</span>
+            <p class="text-slate-400 mt-0.5">1 GIF-Loop + TikTok-Link + Deep-Link</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-cyan-500/15 text-cyan-300 font-extrabold whitespace-nowrap">12 € / 30 T.</span>
+        </button>
+
+        <button onclick="openSubmitModal('creator')" class="text-left rounded-2xl bg-midnight/60 hover:bg-midnight border border-slate-800 hover:border-violet-500/40 p-3 transition flex items-center justify-between gap-3">
+          <div>
+            <span class="font-bold text-white text-sm">Creator-Slot (2×2)</span>
+            <p class="text-slate-400 mt-0.5">4-fache Fläche + Share-Card + Trending-Boost</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-violet-500/15 text-violet-300 font-extrabold whitespace-nowrap">39 € / 30 T.</span>
+        </button>
+
+        <button onclick="openSubmitModal('brand')" class="text-left rounded-2xl bg-midnight/60 hover:bg-midnight border border-slate-800 hover:border-amber-500/40 p-3 transition flex items-center justify-between gap-3">
+          <div>
+            <span class="font-bold text-white text-sm">Brand-Banner (4×2)</span>
+            <p class="text-slate-400 mt-0.5">Maximale Bühne + Hook-Skript + Spotlight</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 font-extrabold whitespace-nowrap">179 € / 30 T.</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter, Suche & TikTok-Live Spotlight Toggle -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-4">
+    <div class="rounded-2xl bg-panel/80 border border-slate-800/90 p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+      <!-- Filter Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="filterTabs">
+        <button data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 whitespace-nowrap transition">
+          Alle Plätze
+        </button>
+        <button data-filter="creator" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+          Creators & Kunst
+        </button>
+        <button data-filter="business" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+          Business & Brands
+        </button>
+        <button data-filter="trending" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+          Trending 🔥
+        </button>
+        <button data-filter="free" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+          Freie Slots
+        </button>
+      </div>
+
+      <!-- Suche + Live Spotlight -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div class="relative">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Suche nach @TikTok, Name, #SLOT..."
+            class="w-full sm:w-64 pl-9 pr-3 py-2 rounded-xl bg-midnight border border-slate-700/80 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+          />
+          <span class="absolute left-3 top-2.5 text-slate-500 text-xs">🔍</span>
+        </div>
+
+        <button
+          id="liveSpotlightToggle"
+          onclick="toggleLiveSpotlight()"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 border border-slate-700 text-slate-300 hover:border-rose-500/50 transition flex items-center justify-center gap-2 whitespace-nowrap"
+        >
+          <span id="liveDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span>TikTok-Live Spotlight</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Haupt-GIF-Wall Grid -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pb-14">
+    <div class="rounded-3xl bg-panel/70 border border-slate-800/90 p-3 sm:p-5 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 px-1 text-xs text-slate-400">
+        <div class="flex items-center gap-4 flex-wrap">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400 inline-block"></span> Belegter GIF-Slot (klicken für TikTok & Share-Card)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-dashed border-slate-600 inline-block"></span> Freier Slot (klicken zum Anfragen)</span>
+        </div>
+        <div>
+          Tipp: Achte auf ein leises Funkeln auf der Wall ✨
+        </div>
+      </div>
+
+      <!-- 8-Spalten Responsive Wall Grid (64 Einheiten Gesamtfläche) -->
+      <div
+        id="wallGrid"
+        class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 auto-rows-[126px] sm:auto-rows-[132px] gap-2.5 sm:gap-3 grid-flow-dense"
+      >
+        <!-- Wird dynamisch per JS befüllt -->
+      </div>
+    </div>
+
+    <!-- Transparenz- & Hinweis-Banner am Fuß der Wall -->
+    <div class="mt-6 rounded-2xl bg-panel/80 border border-slate-800 p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="space-y-1 max-w-3xl">
+        <p class="text-slate-200 font-semibold">Transparenz- & Verantwortungshinweis:</p>
+        <p>
+          Alle angezeigten Markennamen in Beispiel-Kacheln dienen ausschließlich als Layout-Vorschau. Für Inhalte auf verlinkten TikTok-Profilen sind allein die jeweiligen Kanalbetreiber sowie TikTok verantwortlich.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openLegalModal('agb')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">AGB & Haftung</button>
+        <button onclick="openLegalModal('impressum')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">Impressum & DSGVO</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: KACHEL-DETAIL, DEEP-LINK, SHARE-CARD & TIKTOK HOOK GENERATOR -->
+  <!-- ===================================================================== -->
+  <div id="detailModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="bg-panel border border-slate-700/90 rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl relative my-auto">
+      <button onclick="closeModal('detailModal')" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold transition">✕</button>
+
+      <div id="detailContent">
+        <!-- Dynamisch gefüllt -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: PLATZ EINREICHEN / ANFRAGEN + LIVE VORSCHAU + RECHTS-CHECKS  -->
+  <!-- ===================================================================== -->
+  <div id="submitModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="bg-panel border border-slate-700/90 rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl relative my-auto max-h-[92vh] overflow-y-auto">
+      <button onclick="closeModal('submitModal')" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold transition">✕</button>
+
+      <div class="mb-5">
+        <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Schritt 1 – Einreichung zur Prüfung</span>
+        <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">Deinen Platz auf der LOOPWALL anfragen</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          Schicke uns dein GIF (oder beschreibe deine GIF-Idee) und deinen TikTok-Kanal. Nach persönlicher Freigabe geht dein Platz live!
+        </p>
+      </div>
+
+      <form id="submissionForm" onsubmit="handleSubmission(event)" class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Linke Spalte: Eingaben -->
+          <div class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">1. Slot-Größe & Laufzeit wählen</label>
+              <select id="formSize" onchange="updateFormPreview()" class="w-full rounded-xl bg-midnight border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                <option value="mini">Mini-Slot (1×1) – 12 € / 30 Tage</option>
+                <option value="creator" selected>Creator-Slot (2×2) – 39 € / 30 Tage</option>
+                <option value="brand">Brand-Banner (4×2) – 179 € / 30 Tage</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Kategorie</label>
+                <select id="formCategory" onchange="updateFormPreview()" class="w-full rounded-xl bg-midnight border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                  <option value="creator">Creators & Kunst</option>
+                  <option value="business">Business & Brands</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Wunsch-Slot (optional)</label>
+                <input id="formTargetSlot" type="text" placeholder="z. B. #SLOT-14" class="w-full rounded-xl bg-midnight border border-slate-700 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">2. Dein TikTok-Handle *</label>
+              <input id="formHandle" required type="text" placeholder="@deintiktokname" oninput="updateFormPreview()" class="w-full rounded-xl bg-midnight border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">3. Titel auf der Kachel *</label>
+              <input id="formTitle" required maxlength="34" type="text" placeholder="z. B. Kaffee & Visionen" oninput="updateFormPreview()" class="w-full rounded-xl bg-midnight border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">4. Kurzbeschreibung / Botschaft *</label>
+              <textarea id="formDesc" required rows="2" maxlength="120" placeholder="Wofür steht dein Kanal oder dein Projekt?" oninput="updateFormPreview()" class="w-full rounded-xl bg-midnight border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">5. Kontakt (E-Mail für Freigabe & Rechnung) *</label>
+              <input id="formEmail" required type="email" placeholder="name@beispiel.de" class="w-full rounded-xl bg-midnight border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            </div>
+          </div>
+
+          <!-- Rechte Spalte: GIF Upload / Idee + Live Vorschau -->
+          <div class="space-y-3.5 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">6. GIF hochladen ODER Wunsch-GIF beschreiben</label>
+                <input id="formGifFile" type="file" accept="image/gif,image/png,image/jpeg,image/webp" onchange="handleGifUpload(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-cyan-500/20 file:text-cyan-300 hover:file:bg-cyan-500/30 bg-midnight border border-slate-700 rounded-xl p-1.5" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">GIF-Idee / Farb-Stil (falls wir dein GIF erstellen)</label>
+                <select id="formStyle" onchange="updateFormPreview()" class="w-full rounded-xl bg-midnight border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                  <option value="neon">Neon Pulse (Cyan & Violett)</option>
+                  <option value="gold">Golden Spirit (Warmes Gold & Funken)</option>
+                  <option value="retro">90s Retro Tech (Pixel & Grid)</option>
+                  <option value="wave">Sound & Herzschlag Welle</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Live Tile Preview -->
+            <div class="rounded-2xl bg-midnight/90 border border-slate-800 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Live-Kachel-Vorschau</span>
+                <span id="previewSizeTag" class="text-[11px] px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 font-semibold">2×2 Creator</span>
+              </div>
+              <div id="livePreviewCard" class="h-44 rounded-2xl overflow-hidden border border-cyan-500/40 relative flex flex-col justify-between p-3.5 bg-gradient-to-br from-cyan-950 via-slate-900 to-violet-950">
+                <!-- Dynamisch gefüllt -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pflicht-Checkboxen nach deinen Vorgaben -->
+        <div class="rounded-2xl bg-midnight/90 border border-slate-800 p-4 space-y-2.5 text-xs text-slate-300">
+          <div class="font-bold text-white text-xs uppercase tracking-wider mb-1">Rechtliche Hinweise & Freigabe-Bedingungen (Pflichtfelder)</div>
+
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" required class="mt-0.5 rounded border-slate-600 bg-slate-900 text-cyan-400 focus:ring-cyan-400" />
+            <span>
+              <strong>Redaktionelle Prüfung & Freigabe:</strong> Mir ist bekannt, dass mein GIF und mein Link erst nach manueller Prüfung durch den Betreiber freigeschaltet werden. Eine Ablehnung unzulässiger Inhalte bleibt vorbehalten.
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" required class="mt-0.5 rounded border-slate-600 bg-slate-900 text-cyan-400 focus:ring-cyan-400" />
+            <span>
+              <strong>Verantwortung für externe TikTok-Inhalte:</strong> Ich nehme zur Kenntnis, dass alle Inhalte, Videos und Aussagen auf dem verlinkten TikTok-Profil ausschließlich in der Verantwortung des Kanalbetreibers sowie der Plattform TikTok liegen (nicht beim Betreiber der LOOPWALL).
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" required class="mt-0.5 rounded border-slate-600 bg-slate-900 text-cyan-400 focus:ring-cyan-400" />
+            <span>
+              <strong>Urheber- & Markenrechte:</strong> Ich bestätige, dass ich alle erforderlichen Rechte an dem eingereichten Bild/GIF, Logo und Namen besitze und keine Rechte Dritter verletze.
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" required class="mt-0.5 rounded border-slate-600 bg-slate-900 text-cyan-400 focus:ring-cyan-400" />
+            <span>
+              <strong>Verfügbarkeit & Ausfallregelung (AGB):</strong> Es besteht keine Reichweiten- oder Klickgarantie. Bei technischen Störungen an Link/GIF oder vorübergehendem Ausfall wird als Ausgleich <strong>1 Gratis-Woche</strong> gutgeschrieben. Wird die Plattform dauerhaft vom Netz genommen, erfolgt eine <strong>anteilige Rückerstattung</strong> der noch nicht genutzten Laufzeit.
+            </span>
+          </label>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-1">
+          <button type="button" onclick="closeModal('submitModal')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">
+            Abbrechen
+          </button>
+          <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 hover:from-cyan-300 hover:to-violet-400 text-slate-950 text-sm font-extrabold shadow-lg shadow-cyan-500/25 transition">
+            Zur Prüfung einreichen 🚀
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: ADMIN-FREIGABE-WARTESCHLANGE (MODERATION QUEUE)              -->
+  <!-- ===================================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="bg-panel border border-slate-700/90 rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl relative my-auto max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('adminModal')" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold transition">✕</button>
+
+      <div class="flex items-center gap-2.5 mb-1">
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">Admin-Cockpit</span>
+        <span class="text-xs text-slate-400">Manuelle Qualitäts- & Rechteprüfung</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-black text-white">Freigabe-Warteschlange</h2>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1 mb-5">
+        Hier landen alle neuen Nutzer-Einreichungen. Prüfe GIF, TikTok-Handle und Rechte – mit einem Klick auf „Freigeben“ erscheint die Kachel sofort live auf der Wall.
+      </p>
+
+      <div id="adminQueueList" class="space-y-3">
+        <!-- Dynamisch gefüllt -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: GOLDENE SCHATZ-KACHEL (GEFUNDEN & HINWEIS)                   -->
+  <!-- ===================================================================== -->
+  <div id="treasureModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="bg-panel border border-amber-500/50 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl shadow-amber-500/20 relative">
+      <button onclick="closeModal('treasureModal')" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold transition">✕</button>
+      <div id="treasureModalBody">
+        <!-- Dynamisch gefüllt -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: AGB, HAFTUNG, DATENSCHUTZ & IMPRESSUM                        -->
+  <!-- ===================================================================== -->
+  <div id="legalModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="bg-panel border border-slate-700/90 rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl relative my-auto max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('legalModal')" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold transition">✕</button>
+
+      <h2 class="text-xl sm:text-2xl font-black text-white mb-3">Rechtliche Grundlagen & AGB-Entwurf</h2>
+
+      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3 mb-4">
+        <button onclick="switchLegalTab('agb')" id="tab-agb" class="legal-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950">1. AGB & Ausfallregelung</button>
+        <button onclick="switchLegalTab('haftung')" id="tab-haftung" class="legal-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">2. TikTok-Haftung & Freigabe</button>
+        <button onclick="switchLegalTab('dsgvo')" id="tab-dsgvo" class="legal-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">3. Datenschutz (DSGVO)</button>
+        <button onclick="switchLegalTab('impressum')" id="tab-impressum" class="legal-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">4. Impressum (Vorlage)</button>
+      </div>
+
+      <div id="legalTabContent" class="text-xs sm:text-sm text-slate-300 space-y-3 leading-relaxed">
+        <!-- Dynamisch gefüllt -->
+      </div>
+
+      <div class="mt-5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+        Hinweis: Diese strukturierten Texte bilden deine vereinbarten Spielregeln sauber ab. Vor dem kostenpflichtigen Live-Betrieb empfiehlt sich eine kurze anwaltliche Prüfung für Deutschland.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATENMODELL & BEISPIEL-KACHELN (64 RASTER-EINHEITEN GESAMT)
+    // =========================================================================
+    const TOTAL_GRID_UNITS = 64;
+
+    const SIZE_CONFIG = {
+      mini:    { label: 'Mini-Slot (1×1)',    units: 1, price: '12 € / 30 Tage',  spanClass: 'col-span-1 row-span-1' },
+      creator: { label: 'Creator-Slot (2×2)', units: 4, price: '39 € / 30 Tage',  spanClass: 'col-span-2 row-span-2' },
+      brand:   { label: 'Brand-Banner (4×2)', units: 8, price: '179 € / 30 Tage', spanClass: 'col-span-2 sm:col-span-4 row-span-2' }
+    };
+
+    let tiles = [
+      {
+        id: 'SLOT-01',
+        size: 'brand',
+        category: 'business',
+        handle: '@loopwall_official',
+        title: 'General Magic Spirit Hub',
+        desc: 'Inspiration, Tech-Geschichte & Zusammenarbeit mit Herz und Freude. Willkommen in der Hall of Fame!',
+        style: 'neon',
+        clicks: 942,
+        trending: true,
+        isNew: false,
+        customImg: null
+      },
+      {
+        id: 'SLOT-02',
+        size: 'creator',
+        category: 'creator',
+        handle: '@pixel_poetin',
+        title: '90s Retro & Visionen',
+        desc: 'Digitale Kunst, nostalgische Synthesizer-Loops und mutige Ideen für morgen.',
+        style: 'retro',
+        clicks: 618,
+        trending: true,
+        isNew: false,
+        customImg: null
+      },
+      {
+        id: 'SLOT-03',
+        size: 'mini',
+        category: 'creator',
+        handle: '@kaffee_coders',
+        title: 'Nachtschicht & Code',
+        desc: 'Wir bauen kleine Web-Tools mit Spaß und Teamgeist.',
+        style: 'wave',
+        clicks: 214,
+        trending: false,
+        isNew: false,
+        customImg: null
+      },
+      {
+        id: 'SLOT-04',
+        size: 'mini',
+        category: 'business',
+        handle: '@urban_roast_de',
+        title: 'Spezialitäten-Rösterei',
+        desc: 'Frisch gerösteter Kaffee aus Stuttgart – direkt in dein Feed.',
+        style: 'gold',
+        clicks: 309,
+        trending: false,
+        isNew: false,
+        customImg: null
+      },
+      {
+        id: 'SLOT-05',
+        size: 'creator',
+        category: 'business',
+        handle: '@demo_energy_drink',
+        title: 'Brand-Showcase (Demo)',
+        desc: 'Beispiel für ein animiertes Produkt-Banner mit direkter TikTok-Kampagnen-Verlinkung.',
+        style: 'gold',
+        clicks: 755,
+        trending: true,
+        isNew: false,
+        customImg: null
+      },
+      {
+        id: 'SLOT-06',
+        size: 'mini',
+        category: 'creator',
+        handle: '@harmonie_welt',
+        title: 'Gemeinsam statt Gegeneinander',
+        desc: 'Ein kleines Zeichen für Respekt, Humor und echte Zusammenarbeit.',
+        style: 'neon',
+        clicks: 412,
+        trending: false,
+        isNew: true,
+        customImg: null
+      },
+      {
+        id: 'SLOT-07',
+        size: 'mini',
+        category: 'creator',
+        handle: '@sound_atelier',
+        title: 'Beats & Loops',
+        desc: 'Tägliche 15-Sekunden-Soundtracks für Creators.',
+        style: 'wave',
+        clicks: 189,
+        trending: false,
+        isNew: false,
+        customImg: null
+      },
+      {
+        id: 'SLOT-08',
+        size: 'creator',
+        category: 'creator',
+        handle: '@zukunft_werkstatt',
+        title: 'Ideen von heute für 2035',
+        desc: 'Wir stellen Erfindungen vor, die ihrer Zeit voraus sind.',
+        style: 'neon',
+        clicks: 523,
+        trending: true,
+        isNew: false,
+        customImg: null
+      },
+      {
+        id: 'SLOT-09',
+        size: 'mini',
+        category: 'business',
+        handle: '@green_bike_lab',
+        title: 'E-Mobility Manufaktur',
+        desc: 'Nachhaltige Stadtbikes – gebaut mit Leidenschaft.',
+        style: 'retro',
+        clicks: 240,
+        trending: false,
+        isNew: false,
+        customImg: null
+      },
+      {
+        id: 'SLOT-10',
+        size: 'mini',
+        category: 'creator',
+        handle: '@sketch_daily',
+        title: '1 Skizze jeden Tag',
+        desc: 'Vom Notizbuch direkt auf deinen Bildschirm.',
+        style: 'gold',
+        clicks: 176,
+        trending: false,
+        isNew: false,
+        customImg: null
+      }
+    ];
+
+    // Freie Slots + 1 versteckte Goldene Schatz-Kachel
+    let freeSlots = [
+      { id: 'SLOT-11', isSecretTreasure: false },
+      { id: 'SLOT-12', isSecretTreasure: false },
+      { id: 'SLOT-13', isSecretTreasure: false },
+      { id: 'SLOT-14', isSecretTreasure: false },
+      { id: 'SLOT-15', isSecretTreasure: true }, // Geheime Goldene Kachel!
+      { id: 'SLOT-16', isSecretTreasure: false },
+      { id: 'SLOT-17', isSecretTreasure: false },
+      { id: 'SLOT-18', isSecretTreasure: false },
+      { id: 'SLOT-19', isSecretTreasure: false },
+      { id: 'SLOT-20', isSecretTreasure: false },
+      { id: 'SLOT-21', isSecretTreasure: false },
+      { id: 'SLOT-22', isSecretTreasure: false }
+    ];
+
+    // Warteschlange für manuelle Freigabe
+    let pendingSubmissions = [
+      {
+        reqId: 'REQ-101',
+        size: 'creator',
+        category: 'creator',
+        targetSlot: '#SLOT-12',
+        handle: '@mondlicht_design',
+        title: 'Motion Design & 3D Loops',
+        desc: 'Wir gestalten lebendige Logos und Animationen für mutige Gründer.',
+        email: 'hallo@mondlicht-demo.de',
+        style: 'neon',
+        customImg: null,
+        submittedAt: 'Gerade eben'
+      }
+    ];
+
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let liveSpotlightActive = false;
+    let uploadedGifDataUrl = null;
+
+    // =========================================================================
+    // ANIMIERTE GIF-LOOP-GRAFIKEN (SVG + CSS ANIMATIONEN OHNE EXTERNE URLS)
+    // =========================================================================
+    function renderAnimatedLoopGraphic(style, isLarge = false) {
+      if (style === 'retro') {
+        return `
+          <svg viewBox="0 0 120 80" class="w-full h-full opacity-90">
+            <defs>
+              <linearGradient id="retroGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#22d3ee"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+            <rect x="10" y="10" width="100" height="60" rx="10" fill="none" stroke="url(#retroGrad)" stroke-width="2" stroke-dasharray="6 4" class="anim-spin"/>
+            <rect x="26" y="20" width="68" height="40" rx="6" fill="rgba(15,23,42,0.75)" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="60" cy="40" r="10" fill="#22d3ee" class="anim-float"/>
+            <circle cx="60" cy="40" r="18" fill="none" stroke="#a855f7" stroke-width="1.5" class="anim-ring"/>
+          </svg>
+        `;
+      }
+      if (style === 'gold') {
+        return `
+          <svg viewBox="0 0 120 80" class="w-full h-full opacity-95">
+            <circle cx="60" cy="40" r="22" fill="rgba(251,191,36,0.18)" class="anim-ring"/>
+            <polygon points="60,14 67,31 86,33 72,45 76,64 60,54 44,64 48,45 34,33 53,31" fill="#fbbf24" class="anim-float"/>
+            <circle cx="25" cy="22" r="2.5" fill="#fde68a" class="anim-float"/>
+            <circle cx="96" cy="56" r="3" fill="#f59e0b" class="anim-float"/>
+          </svg>
+        `;
+      }
+      if (style === 'wave') {
+        return `
+          <svg viewBox="0 0 120 80" class="w-full h-full opacity-90">
+            <g fill="#34d399">
+              <rect x="22" y="24" width="6" height="32" rx="3" style="animation: waveBar 1.1s infinite ease-in-out 0.0s; transform-origin: center;"/>
+              <rect x="35" y="16" width="6" height="48" rx="3" style="animation: waveBar 1.1s infinite ease-in-out 0.15s; transform-origin: center;"/>
+              <rect x="48" y="28" width="6" height="24" rx="3" style="animation: waveBar 1.1s infinite ease-in-out 0.3s; transform-origin: center;"/>
+              <rect x="61" y="14" width="6" height="52" rx="3" style="animation: waveBar 1.1s infinite ease-in-out 0.45s; transform-origin: center;"/>
+              <rect x="74" y="22" width="6" height="36" rx="3" style="animation: waveBar 1.1s infinite ease-in-out 0.6s; transform-origin: center;"/>
+              <rect x="87" y="30" width="6" height="20" rx="3" style="animation: waveBar 1.1s infinite ease-in-out 0.75s; transform-origin: center;"/>
+            </g>
+          </svg>
+        `;
+      }
+      // Default: neon
+      return `
+        <svg viewBox="0 0 120 80" class="w-full h-full opacity-95">
+          <defs>
+            <linearGradient id="neonLoop" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="50%" stop-color="#8b5cf6"/>
+              <stop offset="100%" stop-color="#f43f5e"/>
+            </linearGradient>
+          </defs>
+          <path d="M35,40 C35,24 55,24 60,40 C65,56 85,56 85,40 C85,24 65,24 60,40 C55,56 35,56 35,40 Z"
+                fill="none" stroke="url(#neonLoop)" stroke-width="5" stroke-linecap="round" class="anim-float"/>
+          <circle cx="60" cy="40" r="24" fill="none" stroke="#22d3ee" stroke-width="1.2" class="anim-ring"/>
+        </svg>
+      `;
+    }
+
+    function getStyleBgClass(style) {
+      switch (style) {
+        case 'gold':  return 'from-amber-950/90 via-slate-900 to-orange-950/80 border-amber-500/35';
+        case 'retro': return 'from-indigo-950/90 via-slate-900 to-fuchsia-950/80 border-fuchsia-500/35';
+        case 'wave':  return 'from-emerald-950/90 via-slate-900 to-cyan-950/80 border-emerald-500/35';
+        default:      return 'from-cyan-950/90 via-slate-900 to-violet-950/85 border-cyan-500/35';
+      }
+    }
+
+    // =========================================================================
+    // WALL RENDERING & STATISTIKEN
+    // =========================================================================
+    function renderWall() {
+      const grid = document.getElementById('wallGrid');
+      grid.innerHTML = '';
+
+      const q = searchQuery.trim().toLowerCase();
+
+      // Belegte Kacheln filtern
+      const filteredTiles = tiles.filter(tile => {
+        if (activeFilter === 'free') return false;
+        if (activeFilter === 'creator' && tile.category !== 'creator') return false;
+        if (activeFilter === 'business' && tile.category !== 'business') return false;
+        if (activeFilter === 'trending' && !tile.trending) return false;
+        if (q) {
+          const hay = `${tile.id} ${tile.handle} ${tile.title} ${tile.desc}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filteredTiles.forEach(tile => {
+        const cfg = SIZE_CONFIG[tile.size] || SIZE_CONFIG.mini;
+        const isLarge = tile.size !== 'mini';
+        const bgClass = getStyleBgClass(tile.style);
+        const trendingClass = tile.trending ? 'trending-glow' : '';
+        const spotlightClass = (liveSpotlightActive && tile.isNew) ? 'live-spotlight' : '';
+
+        const el = document.createElement('div');
+        el.id = tile.id.toLowerCase();
+        el.onclick = () => openTileDetail(tile.id);
+        el.className = `${cfg.spanClass} ${bgClass} ${trendingClass} ${spotlightClass} group cursor-pointer rounded-2xl border bg-gradient-to-br p-2.5 sm:p-3 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-300/80`;
+
+        const mediaHtml = tile.customImg
+          ? `<img src="${tile.customImg}" alt="${escapeHtml(tile.title)}" class="w-full h-full object-cover rounded-xl opacity-85 group-hover:scale-105 transition duration-500" />`
+          : renderAnimatedLoopGraphic(tile.style, isLarge);
+
+        el.innerHTML = `
+          <!-- Animierter Loop Hintergrund -->
+          <div class="absolute inset-0 pointer-events-none flex items-center justify-center ${tile.customImg ? 'p-1.5' : 'p-4'} opacity-75 group-hover:opacity-95 transition">
+            ${mediaHtml}
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-midnight/95 via-midnight/45 to-midnight/30 pointer-events-none"></div>
+
+          <!-- Top Badges -->
+          <div class="relative z-10 flex items-center justify-between gap-1">
+            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-black/60 text-slate-300 border border-white/10">
+              #${tile.id}
+            </span>
+            <div class="flex items-center gap-1">
+              ${tile.isNew ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-rose-500 text-white">NEU</span>` : ''}
+              ${tile.trending ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40">🔥</span>` : ''}
+            </div>
+          </div>
+
+          <!-- Bottom Info -->
+          <div class="relative z-10 mt-auto">
+            <div class="text-[11px] font-bold text-cyan-300 truncate">${escapeHtml(tile.handle)}</div>
+            <div class="font-extrabold text-white ${isLarge ? 'text-sm sm:text-base' : 'text-xs'} leading-snug line-clamp-1">
+              ${escapeHtml(tile.title)}
+            </div>
+            ${isLarge ? `<p class="text-xs text-slate-300/90 line-clamp-2 mt-0.5">${escapeHtml(tile.desc)}</p>` : ''}
+            <div class="mt-1.5 flex items-center justify-between text-[10px] text-slate-400">
+              <span>👆 ${tile.clicks.toLocaleString('de-DE')} Klicks</span>
+              <span class="text-cyan-300 opacity-0 group-hover:opacity-100 transition font-semibold">Öffnen →</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(el);
+      });
+
+      // Freie Slots anzeigen (bei "all" oder "free")
+      if (activeFilter === 'all' || activeFilter === 'free') {
+        freeSlots.forEach(slot => {
+          if (q && !slot.id.toLowerCase().includes(q) && !'frei'.includes(q)) return;
+
+          const el = document.createElement('div');
+          el.className = 'col-span-1 row-span-1 rounded-2xl border border-dashed border-slate-700/80 hover:border-cyan-400/70 bg-midnight/45 hover:bg-slate-900/80 p-2.5 flex flex-col items-center justify-center text-center cursor-pointer transition group relative overflow-hidden';
+
+          if (slot.isSecretTreasure) {
+            el.onclick = () => openTreasureFoundModal();
+            el.innerHTML = `
+              <span class="secret-sparkle absolute top-2 right-2 text-xs text-amber-300">✦</span>
+              <span class="text-[10px] font-mono text-slate-500">#${slot.id}</span>
+              <span class="mt-1 text-xs font-bold text-slate-400 group-hover:text-amber-300 transition">+ Freier Slot</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">ab 12 €</span>
+            `;
+          } else {
+            el.onclick = () => openSubmitModal('mini', '#' + slot.id);
+            el.innerHTML = `
+              <span class="text-[10px] font-mono text-slate-500">#${slot.id}</span>
+              <span class="mt-1 text-xs font-bold text-slate-400 group-hover:text-cyan-300 transition">+ Freier Slot</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">Platz anfragen</span>
+            `;
+          }
+          grid.appendChild(el);
+        });
+      }
+
+      updateHeaderStats();
+    }
+
+    function updateHeaderStats() {
+      const usedUnits = tiles.reduce((sum, t) => sum + (SIZE_CONFIG[t.size]?.units || 1), 0);
+      const totalClicks = tiles.reduce((sum, t) => sum + t.clicks, 0);
+      const pct = Math.min(100, Math.round((usedUnits / TOTAL_GRID_UNITS) * 100));
+
+      document.getElementById('statSlotsText').textContent = `${usedUnits} / ${TOTAL_GRID_UNITS}`;
+      document.getElementById('statSlotsBar').style.width = `${pct}%`;
+      document.getElementById('statClicksText').textContent = totalClicks.toLocaleString('de-DE');
+      document.getElementById('pendingBadge').textContent = pendingSubmissions.length;
+    }
+
+    // =========================================================================
+    // KACHEL-DETAIL MODAL, KLICKZÄHLER, DEEP-LINK & TIKTOK HOOK GENERATOR
+    // =========================================================================
+    function openTileDetail(tileId) {
+      const tile = tiles.find(t => t.id === tileId);
+      if (!tile) return;
+
+      // Klick hochzählen & Trending ab 500 Klicks aktivieren
+      tile.clicks += 1;
+      if (tile.clicks >= 500) tile.trending = true;
+      renderWall();
+
+      const cfg = SIZE_CONFIG[tile.size] || SIZE_CONFIG.mini;
+      const cleanHandle = tile.handle.startsWith('@') ? tile.handle : '@' + tile.handle;
+      const tiktokUrl = `https://www.tiktok.com/${cleanHandle}`;
+      const deepLink = `${window.location.origin}${window.location.pathname}#${tile.id.toLowerCase()}`;
+
+      const hookScript = `🎬 10-Sekunden TikTok-Hook für ${cleanHandle}:\n„Wusstest du schon? ${tile.title} hat jetzt einen eigenen bewegten Platz auf der LOOPWALL (#${tile.id})! Schau vorbei, klick auf das GIF und entdecke, was wir gemeinsam aufbauen!“`;
+
+      const mediaHtml = tile.customImg
+        ? `<img src="${tile.customImg}" alt="${escapeHtml(tile.title)}" class="w-full h-full object-cover" />`
+        : `<div class="w-full h-full p-6 flex items-center justify-center">${renderAnimatedLoopGraphic(tile.style, true)}</div>`;
+
+      document.getElementById('detailContent').innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono text-xs font-bold">#${tile.id}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">${cfg.label}</span>
+          ${tile.trending ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold">🔥 Trending-Glow aktiv</span>` : ''}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+          <!-- GIF Vorschau -->
+          <div class="rounded-2xl border border-slate-700 bg-gradient-to-br ${getStyleBgClass(tile.style)} h-52 overflow-hidden relative flex items-center justify-center">
+            ${mediaHtml}
+            <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-[11px] bg-black/65 backdrop-blur px-2.5 py-1 rounded-lg">
+              <span class="text-slate-300">Live-Klicks: <strong class="text-cyan-300">${tile.clicks.toLocaleString('de-DE')}</strong></span>
+              <span class="text-emerald-400">● Geprüft</span>
+            </div>
+          </div>
+
+          <!-- Infos & TikTok Weiterleitung -->
+          <div class="flex flex-col justify-between">
+            <div>
+              <div class="text-sm font-bold text-cyan-400">${escapeHtml(cleanHandle)}</div>
+              <h3 class="text-xl font-black text-white mt-0.5">${escapeHtml(tile.title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">${escapeHtml(tile.desc)}</p>
+            </div>
+
+            <div class="mt-4 space-y-2">
+              <a href="${escapeHtml(tiktokUrl)}" target="_blank" rel="noopener noreferrer"
+                 class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 hover:from-cyan-300 hover:to-violet-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg transition">
+                <span>🎵 TikTok-Kanal öffnen (${escapeHtml(cleanHandle)})</span>
+              </a>
+              <p class="text-[11px] text-slate-400 leading-snug">
+                Hinweis: Du verlässt die LOOPWALL. Für Inhalte auf dem verlinkten TikTok-Profil sind allein der Kanalbetreiber und TikTok verantwortlich.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Viral Share-Card & Deep-Link -->
+        <div class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-midnight border border-slate-800 p-3.5">
+            <div class="text-xs font-bold text-white mb-1">🔗 Direkt-Link & Share-Card</div>
+            <p class="text-[11px] text-slate-400 mb-2.5">Teile genau diesen Platz in deiner TikTok-Bio, Story oder in Kommentaren:</p>
+            <div class="flex items-center gap-2">
+              <input type="text" readonly value="${escapeHtml(deepLink)}" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-300" />
+              <button onclick="copyTextToClipboard('${escapeHtml(deepLink)}', 'Deep-Link kopiert!')" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs font-bold whitespace-nowrap transition">
+                Kopieren
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-midnight border border-slate-800 p-3.5">
+            <div class="text-xs font-bold text-white mb-1">🎬 10-Sek. TikTok-Hook-Generator</div>
+            <p class="text-[11px] text-slate-400 mb-2.5">Fertiges Video-Skript für dich oder den Creator zum Nachsprechen:</p>
+            <button onclick="copyHookScript('${tile.id}')" class="w-full py-1.5 px-3 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 text-violet-300 text-xs font-bold transition">
+              📋 Video-Hook in Zwischenablage kopieren
+            </button>
+          </div>
+        </div>
+      `;
+
+      openModal('detailModal');
+    }
+
+    function copyHookScript(tileId) {
+      const tile = tiles.find(t => t.id === tileId);
+      if (!tile) return;
+      const text = `10-Sekunden TikTok-Hook für ${tile.handle}:\n„Wusstest du schon? ${tile.title} hat jetzt einen eigenen bewegten Platz auf der LOOPWALL (#${tile.id})! Schau vorbei, klick auf das GIF und entdecke unsere gemeinsame Vision!“`;
+      copyTextToClipboard(text, 'TikTok-Hook-Skript kopiert!');
+    }
+
+    // =========================================================================
+    // EINREICHUNG, LIVE-VORSCHAU & ADMIN-FREIGABE
+    // =========================================================================
+    function openSubmitModal(presetSize = 'creator', targetSlot = '') {
+      document.getElementById('formSize').value = presetSize;
+      document.getElementById('formTargetSlot').value = targetSlot;
+      uploadedGifDataUrl = null;
+      document.getElementById('formGifFile').value = '';
+      updateFormPreview();
+      openModal('submitModal');
+    }
+
+    function handleGifUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) {
+        uploadedGifDataUrl = null;
+        updateFormPreview();
+        return;
+      }
+      if (file.size > 4 * 1024 * 1024) {
+        showToast('Bitte wähle eine Datei unter 4 MB für schnelle Ladezeiten.', 'warning');
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        uploadedGifDataUrl = e.target.result;
+        updateFormPreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateFormPreview() {
+      const size = document.getElementById('formSize').value;
+      const handle = document.getElementById('formHandle').value.trim() || '@deintiktok';
+      const title = document.getElementById('formTitle').value.trim() || 'Deine Vision auf der Wall';
+      const desc = document.getElementById('formDesc').value.trim() || 'Hier erscheint deine Kurzbeschreibung nach der Freigabe.';
+      const style = document.getElementById('formStyle').value;
+
+      document.getElementById('previewSizeTag').textContent = SIZE_CONFIG[size]?.label || 'Creator-Slot';
+
+      const card = document.getElementById('livePreviewCard');
+      card.className = `h-44 rounded-2xl overflow-hidden border relative flex flex-col justify-between p-3.5 bg-gradient-to-br ${getStyleBgClass(style)}`;
+
+      const mediaHtml = uploadedGifDataUrl
+        ? `<img src="${uploadedGifDataUrl}" alt="Vorschau" class="w-full h-full object-cover opacity-85" />`
+        : `<div class="w-full h-full p-4 flex items-center justify-center">${renderAnimatedLoopGraphic(style, true)}</div>`;
+
+      card.innerHTML = `
+        <div class="absolute inset-0 pointer-events-none flex items-center justify-center">${mediaHtml}</div>
+        <div class="absolute inset-0 bg-gradient-to-t from-midnight/95 via-midnight/50 to-midnight/25 pointer-events-none"></div>
+        <div class="relative z-10 flex items-center justify-between">
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-black/60 text-slate-300">#VORSCHAU</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Prüfung vor Live</span>
+        </div>
+        <div class="relative z-10">
+          <div class="text-xs font-bold text-cyan-300">${escapeHtml(handle.startsWith('@') ? handle : '@' + handle)}</div>
+          <div class="text-sm font-extrabold text-white truncate">${escapeHtml(title)}</div>
+          <p class="text-[11px] text-slate-300 line-clamp-1 mt-0.5">${escapeHtml(desc)}</p>
+        </div>
+      `;
+    }
+
+    function handleSubmission(event) {
+      event.preventDefault();
+
+      const size = document.getElementById('formSize').value;
+      const category = document.getElementById('formCategory').value;
+      const targetSlot = document.getElementById('formTargetSlot').value.trim() || 'Nächster freier Slot';
+      let handle = document.getElementById('formHandle').value.trim();
+      if (!handle.startsWith('@')) handle = '@' + handle;
+      const title = document.getElementById('formTitle').value.trim();
+      const desc = document.getElementById('formDesc').value.trim();
+      const email = document.getElementById('formEmail').value.trim();
+      const style = document.getElementById('formStyle').value;
+
+      const newReq = {
+        reqId: 'REQ-' + Math.floor(102 + Math.random() * 890),
+        size,
+        category,
+        targetSlot,
+        handle,
+        title,
+        desc,
+        email,
+        style,
+        customImg: uploadedGifDataUrl,
+        submittedAt: 'Gerade eben'
+      };
+
+      pendingSubmissions.unshift(newReq);
+      updateHeaderStats();
+      closeModal('submitModal');
+      document.getElementById('submissionForm').reset();
+      uploadedGifDataUrl = null;
+
+      showToast('Einreichung eingegangen! Du kannst sie jetzt im „🛡️ Freigabe“-Cockpit testen.', 'success');
+    }
+
+    // Admin Queue
+    function openAdminModal() {
+      renderAdminQueue();
+      openModal('adminModal');
+    }
+
+    function renderAdminQueue() {
+      const container = document.getElementById('adminQueueList');
+      if (pendingSubmissions.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-midnight/80 border border-slate-800 p-6 text-center text-sm text-slate-400">
+            Aktuell liegen keine offenen Einreichungen vor. Klicke auf „+ Platz einreichen“, um den Ablauf zu testen!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = pendingSubmissions.map(req => `
+        <div class="rounded-2xl bg-midnight border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-mono font-bold text-violet-300">${req.reqId}</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">${SIZE_CONFIG[req.size]?.label}</span>
+              <span class="text-xs text-slate-400">Wunsch: ${escapeHtml(req.targetSlot)}</span>
+            </div>
+            <div class="font-bold text-white text-sm">${escapeHtml(req.title)} <span class="text-cyan-400 font-normal">(${escapeHtml(req.handle)})</span></div>
+            <p class="text-xs text-slate-400">${escapeHtml(req.desc)}</p>
+            <div class="text-[11px] text-slate-500">Kontakt: ${escapeHtml(req.email)} • Rechte & TikTok-Haftung bestätigt ✓</div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="rejectSubmission('${req.reqId}')" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-bold transition">
+              Ablehnen
+            </button>
+            <button onclick="approveSubmission('${req.reqId}')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
+              ✓ Freigeben & Live
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function approveSubmission(reqId) {
+      const idx = pendingSubmissions.findIndex(r => r.reqId === reqId);
+      if (idx === -1) return;
+      const req = pendingSubmissions[idx];
+      pendingSubmissions.splice(idx, 1);
+
+      // Neuen Slot anlegen
+      const nextNum = tiles.length + 1;
+      const newSlotId = `SLOT-${String(nextNum).padStart(2, '0')}`;
+
+      tiles.unshift({
+        id: newSlotId,
+        size: req.size,
+        category: req.category,
+        handle: req.handle,
+        title: req.title,
+        desc: req.desc,
+        style: req.style,
+        clicks: 1,
+        trending: false,
+        isNew: true,
+        customImg: req.customImg
+      });
+
+      if (freeSlots.length > 0) {
+        freeSlots.pop();
+      }
+
+      renderWall();
+      renderAdminQueue();
+      showToast(`Platz #${newSlotId} (${req.handle}) wurde freigegeben und ist jetzt live!`, 'success');
+    }
+
+    function rejectSubmission(reqId) {
+      pendingSubmissions = pendingSubmissions.filter(r => r.reqId !== reqId);
+      updateHeaderStats();
+      renderAdminQueue();
+      showToast('Einreichung wurde abgelehnt und nicht veröffentlicht.', 'info');
+    }
+
+    // =========================================================================
+    // SCHATZSUCHE (GOLDENE KACHEL)
+    // =========================================================================
+    function openTreasureHintModal() {
+      document.getElementById('treasureModalBody').innerHTML = `
+        <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl mx-auto mb-3">
+          🧭
+        </div>
+        <h3 class="text-xl font-black text-white">Community-Schatzsuche</h3>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+          Auf der LOOPWALL ist aktuell <strong>1 versteckte Goldene Kachel</strong> zwischen den freien Slots verborgen. Achte auf ein kleines goldenes Funkeln (✦) in der oberen Ecke einer freien Kachel!
+        </p>
+        <div class="mt-4 p-3 rounded-xl bg-midnight border border-slate-800 text-xs text-amber-300">
+          Belohnung: 7 Tage Gratis-Mini-Slot oder ein individuelles Wunsch-GIF!
+        </div>
+        <button onclick="closeModal('treasureModal')" class="mt-5 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition">
+          Auf die Suche gehen ✨
+        </button>
+      `;
+      openModal('treasureModal');
+    }
+
+    function openTreasureFoundModal() {
+      document.getElementById('treasureModalBody').innerHTML = `
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg shadow-amber-500/30">
+          🏆
+        </div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Glückwunsch!</span>
+        <h3 class="text-2xl font-black text-white mt-0.5">Goldene Kachel gefunden!</h3>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+          Du hast den versteckten Schatz auf <strong>#SLOT-15</strong> entdeckt! Nutze diesen Code bei deiner Einreichung für einen <strong>7-Tage-Gratis-Mini-Slot</strong> oder ein individuelles Wunsch-GIF:
+        </p>
+        <div class="mt-4 p-3 rounded-xl bg-midnight border border-amber-400/50 flex items-center justify-between gap-2">
+          <span class="font-mono font-black text-amber-300 text-base">LOOPGOLD7</span>
+          <button onclick="copyTextToClipboard('LOOPGOLD7', 'Schatz-Code LOOPGOLD7 kopiert!')" class="px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold">
+            Code kopieren
+          </button>
+        </div>
+        <button onclick="closeModal('treasureModal'); openSubmitModal('mini', '#SLOT-15');" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-sm transition">
+          Jetzt Gratis-Slot einreichen 🚀
+        </button>
+      `;
+      openModal('treasureModal');
+    }
+
+    // =========================================================================
+    // AGB, HAFTUNG, DATENSCHUTZ & IMPRESSUM
+    // =========================================================================
+    const LEGAL_TEXTS = {
+      agb: `
+        <h3 class="font-bold text-white text-base">§ 1 Leistungsgegenstand & Laufzeit</h3>
+        <p>Die LOOPWALL bietet zeitlich befristete, animierte Werbe- und Präsentationsflächen (GIF-Kacheln) inklusive Verlinkung auf ein vom Auftraggeber benanntes TikTok-Profil.</p>
+        <h3 class="font-bold text-white text-base">§ 2 Keine Reichweiten- oder Erfolgsgarantie</h3>
+        <p>Der Betreiber schuldet die ordnungsgemäße Darstellung der freigegebenen Kachel auf der Plattform während der gebuchten Laufzeit. Eine Garantie für bestimmte Besucher-, Klick- oder Follower-Zahlen wird nicht übernommen.</p>
+        <h3 class="font-bold text-white text-base">§ 3 Technische Störungen & Ausfall-Regelung</h3>
+        <p><strong>a) Vorübergehende Störungen:</strong> Sollte es zu technischen Problemen bei der Darstellung des GIFs, der Verlinkung oder zu einem vorübergehenden Ausfall der Website kommen, gewährt der Betreiber als Ausgleich eine kostenlose Verlängerung um <strong>1 Gratis-Woche (7 Tage)</strong>. Weitergehende Schadensersatzansprüche bei leichter Fahrlässigkeit sind ausgeschlossen.</p>
+        <p><strong>b) Dauerhafte Einstellung der Plattform:</strong> Wird die LOOPWALL vor Ablauf einer bezahlten Buchungsperiode dauerhaft vom Netz genommen, erstattet der Betreiber dem Kunden die bereits gezahlte Vergütung <strong>anteilig für die noch nicht genutzte Restlaufzeit</strong> zurück.</p>
+      `,
+      haftung: `
+        <h3 class="font-bold text-white text-base">§ 4 Redaktionelle Prüfung & Freigabe-Vorbehalt</h3>
+        <p>Eingereichte GIFs, Bilder, Texte und Ziel-Links gehen nicht automatisiert online, sondern werden vor Veröffentlichung durch den Betreiber geprüft. Ein Anspruch auf Freischaltung besteht nicht; unzulässige oder unpassende Inhalte werden abgelehnt.</p>
+        <h3 class="font-bold text-white text-base">§ 5 Verantwortung für externe TikTok-Inhalte</h3>
+        <p>Auf der LOOPWALL selbst werden ausschließlich die freigegebene Kachel und der Link angezeigt. Für sämtliche Inhalte, Videos, Livestreams, Kommentare und Aktivitäten auf den verlinkten TikTok-Profilen sind <strong>ausschließlich der jeweilige Kanalbetreiber sowie TikTok als Plattform verantwortlich</strong>. Ändert sich ein verlinkter Kanal nachträglich in rechtswidriger oder unzulässiger Weise, darf der Betreiber die Verlinkung umgehend deaktivieren.</p>
+        <h3 class="font-bold text-white text-base">§ 6 Rechtegarantie & Freistellung</h3>
+        <p>Der Einreicher versichert, sämtliche Urheber-, Marken-, Leistungsschutz- und Persönlichkeitsrechte an den übermittelten Dateien und Bezeichnungen zu besitzen, und stellt den Betreiber von berechtigten Ansprüchen Dritter frei.</p>
+      `,
+      dsgvo: `
+        <h3 class="font-bold text-white text-base">Datenschutz-Hinweise (DSGVO-Grundstruktur)</h3>
+        <p><strong>1. Verantwortlicher:</strong> [Dein vollständiger Name / Unternehmensname, Anschrift, E-Mail-Adresse].</p>
+        <p><strong>2. Verarbeitung bei Slot-Anfragen:</strong> Wenn du eine Kachel einreichst, verarbeiten wir dein TikTok-Handle, deine E-Mail-Adresse sowie die übermittelte GIF-Datei/Idee zur Prüfung, Vertragsabwicklung und Rechnungsstellung (Art. 6 Abs. 1 lit. b DSGVO).</p>
+        <p><strong>3. Externe Links zu TikTok:</strong> Erst beim aktiven Anklicken eines TikTok-Buttons wird eine Verbindung zu den Servern von TikTok hergestellt. Dabei gelten die Datenschutzbestimmungen von TikTok.</p>
+        <p><strong>4. Betroffenenrechte:</strong> Dir stehen Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung sowie ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu.</p>
+      `,
+      impressum: `
+        <h3 class="font-bold text-white text-base">Impressum (Pflichtangaben nach § 5 DDG – bitte vor Live-Gang ausfüllen)</h3>
+        <p><strong>Angaben gemäß § 5 DDG:</strong><br/>[Vor- und Nachname / Firma]<br/>[Straße und Hausnummer – ladungsfähige Anschrift]<br/>[PLZ Ort, Deutschland]</p>
+        <p><strong>Kontakt:</strong><br/>E-Mail: [kontakt@deinedomain.de]<br/>Telefon / Schneller Kontakt: [Telefonnummer]</p>
+        <p><strong>Umsatzsteuer-ID / Kleinunternehmer-Hinweis:</strong><br/>[USt-IdNr. falls vorhanden oder Hinweis gemäß § 19 UStG]</p>
+      `
+    };
+
+    function openLegalModal(tab = 'agb') {
+      switchLegalTab(tab);
+      openModal('legalModal');
+    }
+
+    function switchLegalTab(tab) {
+      document.querySelectorAll('.legal-tab').forEach(btn => {
+        btn.className = 'legal-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+      });
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      if (activeBtn) {
+        activeBtn.className = 'legal-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition';
+      }
+      document.getElementById('legalTabContent').innerHTML = LEGAL_TEXTS[tab] || LEGAL_TEXTS.agb;
+    }
+
+    // =========================================================================
+    // FILTER, SUCHE, SPOTLIGHT & HILFSFUNKTIONEN
+    // =========================================================================
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition';
+        });
+        btn.className = 'filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 whitespace-nowrap transition';
+        activeFilter = btn.dataset.filter;
+        renderWall();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderWall();
+    });
+
+    function toggleLiveSpotlight() {
+      liveSpotlightActive = !liveSpotlightActive;
+      const btn = document.getElementById('liveSpotlightToggle');
+      const dot = document.getElementById('liveDot');
+      if (liveSpotlightActive) {
+        btn.classList.add('border-rose-500', 'text-rose-300', 'bg-rose-500/15');
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
+        showToast('TikTok-Live Spotlight aktiviert: Neueste Kachel pulsiert live!', 'info');
+      } else {
+        btn.classList.remove('border-rose-500', 'text-rose-300', 'bg-rose-500/15');
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+      }
+      renderWall();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(successMsg, 'success');
+      } catch (err) {
+        showToast('Kopieren fehlgeschlagen – bitte manuell markieren.', 'warning');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'border-emerald-500/50 bg-emerald-950/95 text-emerald-200',
+        warning: 'border-amber-500/50 bg-amber-950/95 text-amber-200',
+        info:    'border-cyan-500/50 bg-slate-900/95 text-cyan-200'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Deep-Link beim Laden prüfen (z. B. #slot-01)
+    window.addEventListener('DOMContentLoaded', () => {
+      renderWall();
+      const hash = window.location.hash.replace('#', '').toUpperCase();
+      if (hash && tiles.some(t => t.id === hash)) {
+        setTimeout(() => openTileDetail(hash), 350);
+      }
+    });
+  </script>
+</body>
+</html>
